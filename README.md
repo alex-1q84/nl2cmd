@@ -1,192 +1,205 @@
-# nl2cmd - Natural Language to Command Line Tool
+# nl2cmd - 自然语言转命令行工具
 
-A lightweight tool that converts natural language descriptions into shell commands using OpenAI API.
+一个简洁的自然语言转命令行工具，使用 OpenAI API 将自然语言描述转换为 shell 命令。
 
-## Features
+## ✨ 特性
 
-- **Minimal Dependencies**: Only relies on `openai` and `httpx`, maximizing use of Python built-in packages
-- **Modern Toolchain**: Uses `uv` + `venv` for Python environment management, `ruff` for code quality
-- **Safe & Reliable**: Multi-layer security checks to prevent dangerous command execution
-- **Seamless Integration**: Perfect integration with Kitty terminal, supports hotkey operation
-- **Smart Context**: Automatically detects current directory, Git status, and other environment info
-- **Command History**: Records execution history for learning and improvement
+- **纯命令生成器**: 默认只输出命令，专注做好一件事
+- **极简依赖**: 仅依赖 `openai` 和 `httpx`
+- **安全可靠**: 多层安全检查防止危险命令执行
+- **智能上下文**: 自动检测当前目录、Git 状态等环境信息
+- **配置编辑**: 支持 `--edit-config` 快速编辑配置文件
 
-## Quick Start
+## 🚀 快速开始
 
-### 1. Requirements
-
-- Python 3.8+
-- [uv](https://github.com/astral-sh/uv) - Modern Python package manager
-- OpenAI API Key
-
-### 2. Setup
+### 方式一：安装包
 
 ```bash
-cd ~/.config/nl2cmd
+# 使用 pip 安装
+pip install nl2cmd
+
+# 设置环境变量
+export NL2CMD_API_KEY="your-api-key-here"
+
+# 直接使用
+nl2cmd "查找当前目录所有Python文件"
+```
+
+### 方式二：开发安装
+
+```bash
+# 克隆项目
+git clone <repository-url> nl2cmd
+cd nl2cmd
+
+# 安装依赖
 uv sync
-export OPENAI_API_KEY="your-api-key-here"
+
+# 开发安装
+pip install -e .
+
+# 设置环境变量
+export NL2CMD_API_KEY="your-api-key-here"
 ```
 
-### 3. Usage
+## 📋 使用方法
 
-#### Command Line Mode
+### 基本用法
+
 ```bash
-# Generate command directly
-uv run python -m nl2cmd "list all Python files in current directory"
+# 默认：只输出命令
+nl2cmd "查找当前目录所有Python文件"
 
-# Dry run mode (show only, don't execute)
-uv run python -m nl2cmd "delete all .log files" --dry-run
+# 带解释的命令
+nl2cmd "重启nginx服务" --explain
 
-# Interactive mode
-uv run python -m nl2cmd --interactive
+# 显示安全警告
+nl2cmd "删除所有日志文件" --safe
+
+# 编辑配置文件
+nl2cmd --edit-config
 ```
 
-#### Kitty Hotkey Integration
-Press `Cmd+L` in Kitty to start interactive mode!
+### 命令行选项
 
-## Usage Examples
+```
+usage: nl2cmd [-h] [--explain] [--safe] [--config CONFIG] [--no-color]
+              [--edit-config] [--version]
+              [query]
 
-### File Operations
+自然语言转命令行工具 - 纯命令生成器
+
+positional arguments:
+  query            自然语言描述的命令需求
+
+options:
+  -h, --help       显示此帮助信息
+  --explain        显示命令说明
+  --safe           显示安全警告（危险操作）
+  --config CONFIG  指定配置文件路径
+  --no-color       禁用彩色输出
+  --edit-config    打开编辑器编辑用户配置文件
+  --version        显示版本信息
+```
+
+## ⚙️ 配置
+
+### 环境变量
+
 ```bash
-# Input: "find all files larger than 10MB"
-# Output: find . -type f -size +10M -exec ls -lh {} \;
-
-# Input: "rename all .txt files to .md"
-# Output: for file in *.txt; do mv "$file" "${file%.txt}.md"; done
+export NL2CMD_API_KEY="your-api-key"        # 必需
+export NL2CMD_BASE_URL="https://api.openai.com/v1"  # 可选
+export NL2CMD_MODEL="gpt-4"                 # 可选
 ```
 
-### Git Operations
-```bash
-# Input: "commit all changes with message fix bug"
-# Output: git add . && git commit -m "fix bug"
+### 配置文件
 
-# Input: "show recent commit history"
-# Output: git log --oneline -10
-```
-
-### System Management
-```bash
-# Input: "restart nginx service"
-# Output: sudo systemctl restart nginx
-
-# Input: "check processes on port 80"
-# Output: lsof -i :80
-```
-
-## Configuration
-
-### Environment Variables
-```bash
-export OPENAI_API_KEY="your-api-key"
-export OPENAI_BASE_URL="https://api.openai.com/v1"  # Optional
-export OPENAI_MODEL="gpt-4"                       # Optional
-```
-
-### Config File
-User config location: `~/.config/nl2cmd/user.json`
+用户配置文件位置：`~/.config/nl2cmd/user.json`
 
 ```json
 {
   "llm": {
     "provider": "openai",
-    "api_key": "${OPENAI_API_KEY}",
+    "api_key": "${NL2CMD_API_KEY}",
     "base_url": "https://api.openai.com/v1",
     "model": "gpt-4",
     "timeout": 30
   },
   "safety": {
-    "danger_commands": [
-      "rm -rf /",
-      "sudo rm -rf",
-      "format",
-      "fdisk"
-    ],
+    "danger_commands": ["rm -rf", "sudo", "format", "fdisk"],
     "require_confirmation": true
   }
 }
 ```
 
-## Security Features
+## 💡 使用示例
 
-### Dangerous Command Detection
-Automatically detects dangerous operations:
-- Destructive deletion like `rm -rf /`
-- Disk operations like `format`, `fdisk`
-- Low-level device operations like `dd`
-- System shutdown/restart commands
-
-### Confirmation Mechanism
-- Dangerous commands require double confirmation
-- All commands are previewed before execution
-- Supports dry-run mode to check command effects
-
-## Terminal Integration
-
-### Kitty Integration
-Pre-configured for seamless Kitty integration:
-
-- **Hotkey**: `Cmd+L` starts interactive mode
-- **Theme**: Matches Desert theme colors
-- **Overlay**: Launches in current terminal context
-
-### Shell Integration
-Create shell aliases for convenience:
-
+### 文件操作
 ```bash
-# ~/.zshrc or ~/.bashrc
-alias nl2cmd='cd ~/.config/nl2cmd && uv run python -m nl2cmd'
+# 输入: "查找所有大于10MB的文件"
+nl2cmd "查找所有大于10MB的文件"
+# 输出: find . -type f -size +10M -exec ls -lh {} \;
+
+# 输入: "批量重命名.txt为.md"
+nl2cmd "批量重命名.txt为.md" --explain
+# 输出:
+# for file in *.txt; do mv "$file" "${file%.txt}.md"; done
+# # 将所有.txt文件重命名为.md文件
 ```
 
-## Development
+### Git 操作
+```bash
+# 输入: "提交所有修改，消息为修复bug"
+nl2cmd "提交所有修改，消息为修复bug"
+# 输出: git add . && git commit -m "修复bug"
 
-### Project Structure
+# 输入: "查看最近的提交记录"
+nl2cmd "查看最近的提交记录" --explain
+# 输出:
+# git log --oneline -10
+# # 查看最近10条提交记录的简要信息
+```
+
+### 系统管理
+```bash
+# 输入: "检查端口80被哪个进程占用"
+nl2cmd "检查端口80被哪个进程占用"
+# 输出: lsof -i :80
+
+# 输入: "删除所有日志文件"
+nl2cmd "删除所有日志文件" --safe
+# 输出:
+# find . -name "*.log" -type f -delete
+# # [警告] 危险操作
+```
+
+## 🔒 安全特性
+
+### 危险命令检测
+自动检测危险操作：
+- 破坏性删除：`rm -rf /`
+- 磁盘操作：`format`、`fdisk`
+- 系统关机/重启：`shutdown`、`reboot`
+
+### 安全机制
+- 危险命令需要确认
+- 支持安全模式预览命令效果
+- 提供安全警告说明
+
+## 🛠️ 开发
+
+### 项目结构
 ```
 nl2cmd/
-├── pyproject.toml        # uv project config
-├── src/nl2cmd/          # source code
+├── pyproject.toml        # 项目配置
+├── src/nl2cmd/           # 源代码
 │   ├── __init__.py
-│   ├── cli.py           # CLI interface
-│   ├── config.py        # config management
-│   ├── core.py          # core executor
-│   ├── llm_client.py    # LLM client
-│   └── utils.py         # utility functions
-├── config/              # config files
+│   ├── cli.py            # CLI接口
+│   ├── config.py         # 配置管理
+│   ├── core.py           # 核心功能
+│   ├── llm_client.py     # LLM客户端
+│   └── utils.py          # 工具函数
+├── config/               # 配置文件
 └── README.md
 ```
 
-### Development Workflow
+### 开发命令
 ```bash
-# Activate dev environment
-source .venv/bin/activate
-
-# Code quality checks
+# 代码检查
 uv run ruff check src/
 uv run ruff format src/
-uv run mypy src/
 
-# Run tests
-uv run pytest tests/
+# 构建包
+uv build
+
+# 本地安装
+pip install -e .
 ```
 
-## Command Line Options
+## 📝 许可证
 
-```
-usage: nl2cmd [-h] [--dry-run] [--interactive] [--config] [--no-color] [--version] [query]
-
-Natural Language to Command Line Tool
-
-positional arguments:
-  query                  Natural language description of command
-
-optional arguments:
-  -h, --help            Show help message
-  --dry-run, -n         Show command only, don't execute
-  --interactive, -i     Interactive mode
-  --config CONFIG       Specify config file path
-  --no-color            Disable color output
-  --version             Show version info
-```
+MIT License
 
 ---
 
-**Tip**: Use `--dry-run` mode first to get familiar with the tool before executing commands.
+**提示**: 建议先使用 `--explain` 参数熟悉工具，再执行实际命令。

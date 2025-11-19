@@ -203,14 +203,14 @@ def main() -> None:
 
         # Check API key
         if not config.llm.api_key:
-            error_msg = "未设置 OpenAI API Key"
+            error_msg = "未设置 NL2CMD API Key"
             if use_color:
                 colored_print(f"错误: {error_msg}", Colors.RED, file=sys.stderr)
-                colored_print("请设置环境变量: export OPENAI_API_KEY='your-api-key'", Colors.YELLOW, file=sys.stderr)
+                colored_print("请设置环境变量: export NL2CMD_API_KEY='your-api-key'", Colors.YELLOW, file=sys.stderr)
                 colored_print("或在配置文件中设置: ~/.config/nl2cmd/user.json", Colors.YELLOW, file=sys.stderr)
             else:
                 print(f"错误: {error_msg}", file=sys.stderr)
-                print("请设置环境变量: export OPENAI_API_KEY='your-api-key'", file=sys.stderr)
+                print("请设置环境变量: export NL2CMD_API_KEY='your-api-key'", file=sys.stderr)
                 print("或在配置文件中设置: ~/.config/nl2cmd/user.json", file=sys.stderr)
             sys.exit(1)
 

@@ -71,9 +71,9 @@ def format_help_text() -> str:
     --safe: 危险命令 + 安全警告 (以 # [警告] 开头)
 
 环境变量:
-    OPENAI_API_KEY     OpenAI API 密钥 (必需)
-    OPENAI_BASE_URL    OpenAI API 基础URL (可选)
-    OPENAI_MODEL       使用的模型 (可选)
+    NL2CMD_API_KEY     API 密钥 (必需)
+    NL2CMD_BASE_URL    API 基础URL (可选)
+    NL2CMD_MODEL       使用的模型 (可选)
     """
 
 

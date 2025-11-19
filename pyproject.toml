@@ -1,10 +1,27 @@
 [project]
 name = "nl2cmd"
 version = "0.1.0"
-description = "Minimal Natural Language to Command Line Tool"
-authors = [{name = "User", email = "user@example.com"}]
+description = "自然语言转命令行工具 - 纯命令生成器"
+authors = [{name = "nl2cmd", email = "noreply@example.com"}]
 readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.8"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.8",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: System :: Shells",
+    "Topic :: Utilities",
+]
+keywords = ["cli", "natural-language", "command-line", "shell", "ai"]
 dependencies = [
     "openai>=1.0.0",
     "httpx>=0.25.0"

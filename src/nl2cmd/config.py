@@ -61,11 +61,11 @@ class ConfigManager:
                 self._update_config(config, user_data)
 
         # Override with environment variables
-        if api_key := os.getenv("OPENAI_API_KEY"):
+        if api_key := os.getenv("NL2CMD_API_KEY"):
             config.llm.api_key = api_key
-        if base_url := os.getenv("OPENAI_BASE_URL"):
+        if base_url := os.getenv("NL2CMD_BASE_URL"):
             config.llm.base_url = base_url
-        if model := os.getenv("OPENAI_MODEL"):
+        if model := os.getenv("NL2CMD_MODEL"):
             config.llm.model = model
 
         return config
