@@ -8,31 +8,12 @@
   },
   "safety": {
     "danger_commands": [
-      "rm -rf /",
-      "sudo rm -rf",
+      "rm -rf",
+      "sudo",
       "format",
       "fdisk",
-      "mkfs",
-      "dd if=/dev/zero",
-      ":(){ :|:& };:",
-      "chmod -R 777 /",
-      "shutdown",
-      "reboot",
-      "halt"
+      ":(){ :|:& };:"
     ],
     "require_confirmation": true
-  },
-  "ui": {
-    "show_context": true,
-    "preview_commands": true,
-    "confirm_execution": true,
-    "show_execution_time": true
-  },
-  "history": {
-    "max_entries": 100,
-    "save_successful_only": false
-  },
-  "prompts": {
-    "system_prompt": "你是一个专业的命令行工具助手。请根据用户描述生成准确的shell命令。\n\n要求：\n1. 只生成一个最合适的命令\n2. 命令要安全且实用\n3. 格式严格遵循：命令: <command>\\n说明: <explanation>\n4. 不要包含多余的解释或建议\n5. 考虑当前目录和Git状态等上下文信息"
   }
 }

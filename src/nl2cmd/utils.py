@@ -2,8 +2,11 @@
 
 import os
 import platform
+import shutil
+import subprocess
 import sys
-from typing import Any, Dict
+from pathlib import Path
+from typing import Any, Dict, Optional
 
 
 # Simple color output class
@@ -129,3 +132,92 @@ def format_time(seconds: float) -> str:
         minutes = int(seconds // 60)
         remaining = seconds % 60
         return f"{minutes}m {remaining:.2f}s"
+
+
+def detect_editor() -> str:
+    """Detect available text editor with priority order.
+
+    Priority:
+    1. EDITOR environment variable
+    2. VISUAL environment variable
+    3. Common editors detection (code, vim, nano, emacs)
+    4. nano as final fallback
+
+    Returns:
+        Editor command string
+    """
+    # Priority 1: Check EDITOR environment variable
+    editor = os.getenv('EDITOR')
+    if editor and editor.strip():
+        return editor.strip()
+
+    # Priority 2: Check VISUAL environment variable
+    editor = os.getenv('VISUAL')
+    if editor and editor.strip():
+        return editor.strip()
+
+    # Priority 3: Check for common editors
+    common_editors = [
+        'code',      # VS Code
+        'vim',       # Vim
+        'nano',      # Nano
+        'emacs',     # Emacs
+        'vi',        # Vi
+        'notepad',   # Windows Notepad
+        'gedit',     # GNOME Text Editor
+        'kate',      # KDE Advanced Text Editor
+        'subl',      # Sublime Text
+        'atom'       # Atom
+    ]
+
+    for editor in common_editors:
+        if shutil.which(editor):
+            return editor
+
+    # Priority 4: Fallback to nano (should be available on most systems)
+    return 'nano'
+
+
+def open_editor(file_path: str, editor: Optional[str] = None) -> bool:
+    """Open file with specified editor and wait for completion.
+
+    Args:
+        file_path: Path to the file to open
+        editor: Editor command (optional, will auto-detect if not provided)
+
+    Returns:
+        True if editor was opened successfully, False otherwise
+    """
+    if not editor:
+        editor = detect_editor()
+
+    try:
+        # Run editor and wait for it to complete
+        result = subprocess.run([editor, file_path], check=True)
+        return result.returncode == 0
+    except FileNotFoundError:
+        print(f"错误: 找不到编辑器 '{editor}'", file=sys.stderr)
+        return False
+    except subprocess.SubprocessError as e:
+        print(f"错误: 启动编辑器失败: {e}", file=sys.stderr)
+        return False
+    except Exception as e:
+        print(f"错误: 意外错误: {e}", file=sys.stderr)
+        return False
+
+
+def get_editor_info() -> Dict[str, Any]:
+    """Get information about detected editor.
+
+    Returns:
+        Dictionary containing editor information
+    """
+    editor = detect_editor()
+
+    return {
+        'editor': editor,
+        'available': shutil.which(editor) is not None,
+        'editor_env': os.getenv('EDITOR', '未设置'),
+        'visual_env': os.getenv('VISUAL', '未设置'),
+        'os_platform': platform.system()
+    }

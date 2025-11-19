@@ -11,6 +11,7 @@ from .utils import (
     colored_print,
     format_help_text,
     get_current_context,
+    open_editor,
 )
 
 
@@ -54,6 +55,12 @@ def create_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
+        "--edit-config",
+        action="store_true",
+        help="打开编辑器编辑用户配置文件"
+    )
+
+    parser.add_argument(
         "--version",
         action="version",
         version="nl2cmd 0.1.0"
@@ -71,6 +78,33 @@ def check_dependencies() -> bool:
         print("错误: 缺少 openai 依赖包")
         print("请运行: uv add openai")
         return False
+
+
+def edit_config_file(config_manager: ConfigManager, use_color: bool = True) -> None:
+    """Edit user configuration file in default editor."""
+    try:
+        # Ensure user config file exists
+        user_config_path = config_manager.ensure_user_config_exists()
+
+        # Open editor
+        if open_editor(str(user_config_path)):
+            if use_color:
+                colored_print(f"配置文件已打开: {user_config_path}", Colors.GREEN)
+            else:
+                print(f"配置文件已打开: {user_config_path}")
+        else:
+            if use_color:
+                colored_print("错误: 无法打开编辑器", Colors.RED, file=sys.stderr)
+            else:
+                print("错误: 无法打开编辑器", file=sys.stderr)
+            sys.exit(1)
+
+    except Exception as e:
+        if use_color:
+            colored_print(f"错误: {e}", Colors.RED, file=sys.stderr)
+        else:
+            print(f"错误: {e}", file=sys.stderr)
+        sys.exit(1)
 
 
 def format_command_result(command: str, explanation: str, safety_level: str,
@@ -134,6 +168,12 @@ def main() -> None:
 
     # Determine color usage
     use_color = not args.no_color and Colors.supports_color()
+
+    # Handle --edit-config flag
+    if args.edit_config:
+        config_manager = ConfigManager()
+        edit_config_file(config_manager, use_color)
+        return
 
     # Check if query is provided
     if not args.query:

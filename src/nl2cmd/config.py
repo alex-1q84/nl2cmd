@@ -2,6 +2,7 @@
 
 import json
 import os
+import shutil
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -92,3 +93,83 @@ class ConfigManager:
     def get_default_config_path(self) -> Path:
         """Get default configuration file path."""
         return self.config_dir / "default.json"
+
+    def get_user_config_path(self) -> Path:
+        """Get user configuration file path."""
+        return self.config_dir / "user.json"
+
+    def ensure_user_config_exists(self) -> Path:
+        """Ensure user configuration file exists, create from template if not."""
+        user_config_path = self.get_user_config_path()
+
+        if not user_config_path.exists():
+            # Create user config from default template
+            self.create_default_user_config(user_config_path)
+
+        return user_config_path
+
+    def create_default_user_config(self, user_config_path: Path) -> None:
+        """Create default user configuration file with comments."""
+        default_config_path = self.get_default_config_path()
+
+        if not default_config_path.exists():
+            raise FileNotFoundError(f"默认配置文件不存在: {default_config_path}")
+
+        try:
+            # Read default configuration
+            with open(default_config_path, 'r', encoding='utf-8') as f:
+                default_config = json.load(f)
+
+            # Create user configuration directory if not exists
+            user_config_path.parent.mkdir(parents=True, exist_ok=True)
+
+            # Create user configuration with comments
+            self._create_config_with_comments(user_config_path, default_config)
+
+        except Exception as e:
+            raise RuntimeError(f"创建用户配置文件失败: {e}")
+
+    def _create_config_with_comments(self, user_config_path: Path, default_config: Dict[str, Any]) -> None:
+        """Create configuration file with helpful comments."""
+        comment_template = """# nl2cmd 用户配置文件
+#
+# 配置说明：
+# - api_key: 设置您的 OpenAI API 密钥 (必需)
+# - base_url: API 基础URL，支持 OpenAI 兼容的服务
+# - model: 使用的语言模型
+# - timeout: API 请求超时时间（秒）
+#
+# 示例配置：
+# {
+#   "llm": {
+#     "api_key": "sk-your-openai-api-key-here",
+#     "base_url": "https://api.openai.com/v1",
+#     "model": "gpt-4"
+#   },
+#   "safety": {
+#     "require_confirmation": true,
+#     "danger_commands": ["rm -rf /", "sudo rm", "format", "fdisk"]
+#   }
+# }
+"""
+
+        # Write comments first
+        with open(user_config_path, 'w', encoding='utf-8') as f:
+            f.write(comment_template)
+
+        # Append JSON configuration
+        with open(user_config_path, 'a', encoding='utf-8') as f:
+            json.dump(default_config, f, indent=2, ensure_ascii=False)
+
+    def get_config_file_info(self) -> Dict[str, Any]:
+        """Get information about configuration files."""
+        user_config_path = self.get_user_config_path()
+        default_config_path = self.get_default_config_path()
+
+        return {
+            'config_dir': str(self.config_dir),
+            'user_config': str(user_config_path),
+            'user_config_exists': user_config_path.exists(),
+            'default_config': str(default_config_path),
+            'default_config_exists': default_config_path.exists()
+        }
