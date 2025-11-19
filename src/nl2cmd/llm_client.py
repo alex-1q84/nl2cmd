@@ -1,12 +1,12 @@
 """Minimal LLM client implementation using OpenAI API."""
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from openai import OpenAI
 
 
 class SimpleLLMClient:
-    """Simplified LLM client for command generation."""
+    """Simplified LLM client for pure command generation."""
 
     def __init__(self, config):
         self.client = OpenAI(
@@ -29,17 +29,18 @@ class SimpleLLMClient:
                         "content": """你是一个专业的命令行工具助手。请根据用户描述生成准确的shell命令。
 
 要求：
-1. 只生成一个最合适的命令
+1. 只生成一个最合适的命令，不要多个选项
 2. 命令要安全且实用
-3. 格式严格遵循：命令: <command>\n说明: <explanation>
-4. 不要包含多余的解释或建议
-5. 考虑当前目录和Git状态等上下文信息"""
+3. 严格按格式回复：命令: <command>\n说明: <explanation>
+4. 不要包含多余的解释、建议或其他内容
+5. 优先考虑当前工作目录的上下文信息
+6. 如果查询不明确或存在风险，可以生成空命令并在说明中说明"""
                     },
                     {"role": "user", "content": prompt}
                 ],
                 temperature=0.1,
                 timeout=self.timeout,
-                max_tokens=300
+                max_tokens=200
             )
 
             content = response.choices[0].message.content
@@ -49,24 +50,24 @@ class SimpleLLMClient:
             return {
                 "command": "",
                 "explanation": f"API调用失败: {str(e)}",
-                "safety_level": "error",
-                "confidence": 0.0
+                "safety_level": "error"
             }
 
     def _build_prompt(self, query: str, context: Dict[str, Any]) -> str:
         """Build prompt with context information."""
-        prompt = f"请为以下需求生成对应的命令行命令：{query}\n\n"
+        prompt = f"需求: {query}\n\n"
 
+        # Add relevant context
+        context_info = []
         if context.get("current_directory"):
-            prompt += f"当前目录: {context['current_directory']}\n"
-
+            context_info.append(f"当前目录: {context['current_directory']}")
         if context.get("is_git_repo"):
-            prompt += "这是一个Git仓库\n"
+            context_info.append("这是一个Git仓库")
 
-        if context.get("os_info"):
-            prompt += f"操作系统: {context['os_info']}\n"
+        if context_info:
+            prompt += "上下文: " + "; ".join(context_info) + "\n"
 
-        prompt += "\n请严格按以下格式回复：\n命令: <生成的命令>\n说明: <命令说明>"
+        prompt += "\n请生成对应的shell命令："
         return prompt
 
     def _parse_response(self, content: str) -> Dict[str, Any]:
@@ -81,17 +82,33 @@ class SimpleLLMClient:
             elif line.startswith("说明:"):
                 explanation = line.replace("说明:", "").strip()
 
+        # If no explicit command format, try to extract the first line as command
+        if not command and not explanation:
+            # Look for command-like patterns
+            lines = content.strip().split('\n')
+            for line in lines:
+                line = line.strip()
+                # Skip empty lines and obvious explanations
+                if line and not line.startswith('#') and not line.startswith('说明') and not line.startswith('这里'):
+                    command = line
+                    break
+
+        # If still no command found, the response might be just an explanation
+        if not command and explanation:
+            # The explanation might actually be the command
+            command = explanation
+            explanation = ""
+
         return {
             "command": command,
             "explanation": explanation,
-            "safety_level": self._check_safety(command),
-            "confidence": 0.8 if command else 0.0
+            "safety_level": self._check_safety(command) if command else "safe"
         }
 
     def _check_safety(self, command: str) -> str:
         """Basic safety check for generated command."""
         if not command:
-            return "error"
+            return "safe"
 
         # List of dangerous command patterns
         danger_patterns = [
@@ -100,7 +117,7 @@ class SimpleLLMClient:
             "format",
             "fdisk",
             "mkfs",
-            ":(){ :|:& };:",
+            ":(){ :|;& };:",
             "chmod -R 777 /",
             "dd if=/dev/zero",
             "> /dev/sda",
@@ -126,16 +143,3 @@ class SimpleLLMClient:
                 return "warning"
 
         return "safe"
-
-    def get_command_suggestion(self, partial_input: str, history: List[str]) -> Dict[str, Any]:
-        """Get command suggestions based on partial input and history."""
-        if not history:
-            return {"suggestions": [], "confidence": 0.0}
-
-        # Simple suggestion based on recent similar commands
-        relevant_history = [cmd for cmd in history[-5:] if partial_input.lower() in cmd.lower()]
-
-        return {
-            "suggestions": relevant_history[:3],
-            "confidence": 0.6 if relevant_history else 0.0
-        }
