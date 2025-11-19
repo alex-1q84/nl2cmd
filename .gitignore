@@ -8,3 +8,11 @@ wheels/
 
 # Virtual environments
 .venv
+
+# User configuration files (sensitive data)
+user.json
+history.json
+
+# Environment files
+.env
+.env.local
