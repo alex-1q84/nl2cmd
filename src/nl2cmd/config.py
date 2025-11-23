@@ -92,7 +92,29 @@ class ConfigManager:
 
     def get_default_config_path(self) -> Path:
         """Get default configuration file path."""
-        return self.config_dir / "default.json"
+        # First try user config directory
+        user_default = self.config_dir / "default.json"
+        if user_default.exists():
+            return user_default
+
+        # Fall back to project config directory
+        try:
+            # Get the package directory and find the project config
+            import nl2cmd
+            package_dir = Path(nl2cmd.__file__).parent
+            project_default = package_dir.parent.parent / "config" / "default.json"
+            if project_default.exists():
+                return project_default
+        except Exception:
+            pass
+
+        # Finally try current working directory
+        cwd_default = Path.cwd() / "config" / "default.json"
+        if cwd_default.exists():
+            return cwd_default
+
+        # Return user default path even if it doesn't exist (for creation)
+        return user_default
 
     def get_user_config_path(self) -> Path:
         """Get user configuration file path."""
@@ -112,13 +134,32 @@ class ConfigManager:
         """Create default user configuration file with comments."""
         default_config_path = self.get_default_config_path()
 
-        if not default_config_path.exists():
-            raise FileNotFoundError(f"默认配置文件不存在: {default_config_path}")
+        # Fallback default configuration if file doesn't exist
+        default_config = {
+            "llm": {
+                "provider": "openai",
+                "api_key": "",
+                "base_url": "https://api.openai.com/v1",
+                "model": "gpt-4",
+                "timeout": 30
+            },
+            "safety": {
+                "danger_commands": [
+                    "rm -rf",
+                    "sudo",
+                    "format",
+                    "fdisk",
+                    ":(){ :|:& };:"
+                ],
+                "require_confirmation": True
+            }
+        }
 
         try:
-            # Read default configuration
-            with open(default_config_path, 'r', encoding='utf-8') as f:
-                default_config = json.load(f)
+            # Try to read default configuration from file
+            if default_config_path.exists():
+                with open(default_config_path, 'r', encoding='utf-8') as f:
+                    default_config = json.load(f)
 
             # Create user configuration directory if not exists
             user_config_path.parent.mkdir(parents=True, exist_ok=True)
