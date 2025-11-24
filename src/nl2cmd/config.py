@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -56,9 +57,25 @@ class ConfigManager:
         # Load user config file
         user_config_path = self.config_dir / "user.json"
         if user_config_path.exists():
-            with open(user_config_path, encoding='utf-8') as f:
-                user_data = json.load(f)
-                self._update_config(config, user_data)
+            try:
+                with open(user_config_path, encoding='utf-8') as f:
+                    user_data = self._parse_json_with_comments(f.read())
+                    self._update_config(config, user_data)
+            except (json.JSONDecodeError, Exception) as e:
+                # If JSON parsing fails, try to extract only JSON part
+                try:
+                    with open(user_config_path, encoding='utf-8') as f:
+                        content = f.read()
+                        # Find JSON part (starts after comments)
+                        json_start = content.find('{')
+                        if json_start >= 0:
+                            json_part = content[json_start:]
+                            user_data = json.loads(json_part)
+                            self._update_config(config, user_data)
+                        else:
+                            print(f"警告: 无法解析配置文件 {user_config_path}: {e}", file=sys.stderr)
+                except Exception:
+                    print(f"警告: 无法解析配置文件 {user_config_path}: {e}", file=sys.stderr)
 
         # Override with environment variables
         if api_key := os.getenv("NL2CMD_API_KEY"):
@@ -69,6 +86,18 @@ class ConfigManager:
             config.llm.model = model
 
         return config
+
+    def _parse_json_with_comments(self, content: str) -> Dict[str, Any]:
+        """Parse JSON content with comments."""
+        # Remove lines that start with #
+        lines = content.split('\n')
+        json_lines = []
+        for line in lines:
+            stripped = line.strip()
+            if stripped and not stripped.startswith('#'):
+                json_lines.append(line)
+
+        return json.loads('\n'.join(json_lines))
 
     def _update_config(self, config: AppConfig, data: Dict[str, Any]) -> None:
         """Recursively update configuration object."""
