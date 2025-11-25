@@ -1,9 +1,11 @@
 """Simplified safety checking functions using built-in packages."""
 
-from typing import List
+from typing import List, Optional
 
 
-def check_command_safety(command: str, danger_patterns: List[str] = None) -> str:
+def check_command_safety(
+    command: str, danger_patterns: Optional[List[str]] = None
+) -> str:
     """Check if command is safe to execute.
 
     Returns:

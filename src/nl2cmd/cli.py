@@ -3,6 +3,7 @@
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 from .config import ConfigManager
 from .llm_client import SimpleLLMClient
@@ -110,7 +111,7 @@ def format_command_result(
 
 def generate_command(
     query: str,
-    config,
+    config: Any,
     show_explain: bool = False,
     show_safe: bool = False,
     use_color: bool = True,
@@ -188,7 +189,7 @@ def main() -> None:
         config = config_manager.load_config()
 
         # Check API key
-        if not config.llm.api_key:
+        if not config.llm or not config.llm.api_key:
             error_msg = "未设置 NL2CMD API Key"
             if use_color:
                 colored_print(f"错误: {error_msg}", Colors.RED, file=sys.stderr)

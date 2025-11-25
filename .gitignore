@@ -16,3 +16,4 @@ history.json
 # Environment files
 .env
 .env.local
+.coverage

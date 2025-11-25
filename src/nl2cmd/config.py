@@ -5,7 +5,7 @@ import os
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 
 @dataclass
@@ -23,10 +23,10 @@ class LLMConfig:
 class SafetyConfig:
     """Safety configuration for command execution."""
 
-    danger_commands: list = None
+    danger_commands: Optional[list[Any]] = None
     require_confirmation: bool = True
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.danger_commands is None:
             self.danger_commands = [
                 "rm -rf",
@@ -41,10 +41,10 @@ class SafetyConfig:
 class AppConfig:
     """Main application configuration."""
 
-    llm: LLMConfig = None
-    safety: SafetyConfig = None
+    llm: Optional[LLMConfig] = None
+    safety: Optional[SafetyConfig] = None
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if self.llm is None:
             self.llm = LLMConfig()
         if self.safety is None:
@@ -93,11 +93,14 @@ class ConfigManager:
 
         # Override with environment variables
         if api_key := os.getenv("NL2CMD_API_KEY"):
-            config.llm.api_key = api_key
+            if config.llm:
+                config.llm.api_key = api_key
         if base_url := os.getenv("NL2CMD_BASE_URL"):
-            config.llm.base_url = base_url
+            if config.llm:
+                config.llm.base_url = base_url
         if model := os.getenv("NL2CMD_MODEL"):
-            config.llm.model = model
+            if config.llm:
+                config.llm.model = model
 
         return config
 
@@ -111,7 +114,7 @@ class ConfigManager:
             if stripped and not stripped.startswith("#"):
                 json_lines.append(line)
 
-        return json.loads("\n".join(json_lines))
+        return cast(Dict[str, Any], json.loads("\n".join(json_lines)))
 
     def _update_config(self, config: AppConfig, data: Dict[str, Any]) -> None:
         """Recursively update configuration object."""

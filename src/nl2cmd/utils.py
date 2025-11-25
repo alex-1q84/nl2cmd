@@ -33,7 +33,10 @@ class Colors:
 
 
 def colored_print(
-    text: str, color: str = Colors.WHITE, use_color: bool = None, file=None
+    text: str,
+    color: str = Colors.WHITE,
+    use_color: Optional[bool] = None,
+    file: Any = None,
 ) -> None:
     """Print text with color."""
     if use_color is None:

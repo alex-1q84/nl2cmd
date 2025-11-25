@@ -4,11 +4,13 @@ from typing import Any, Dict, Optional
 
 from openai import OpenAI
 
+from .config import LLMConfig
+
 
 class SimpleLLMClient:
     """Simplified LLM client for pure command generation."""
 
-    def __init__(self, config):
+    def __init__(self, config: LLMConfig) -> None:
         self.client = OpenAI(api_key=config.api_key, base_url=config.base_url)
         self.model = config.model
         self.timeout = config.timeout
@@ -43,7 +45,7 @@ class SimpleLLMClient:
             )
 
             content = response.choices[0].message.content
-            return self._parse_response(content)
+            return self._parse_response(content or "")
 
         except Exception as e:
             return {
