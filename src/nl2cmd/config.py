@@ -2,7 +2,6 @@
 
 import json
 import os
-import shutil
 import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -12,6 +11,7 @@ from typing import Any, Dict, Optional
 @dataclass
 class LLMConfig:
     """LLM configuration using dataclass instead of pydantic."""
+
     provider: str = "openai"
     api_key: str = ""
     base_url: str = "https://api.openai.com/v1"
@@ -22,17 +22,25 @@ class LLMConfig:
 @dataclass
 class SafetyConfig:
     """Safety configuration for command execution."""
+
     danger_commands: list = None
     require_confirmation: bool = True
 
     def __post_init__(self):
         if self.danger_commands is None:
-            self.danger_commands = ["rm -rf", "sudo", "format", "fdisk", ":(){ :|:& };:"]
+            self.danger_commands = [
+                "rm -rf",
+                "sudo",
+                "format",
+                "fdisk",
+                ":(){ :|:& };:",
+            ]
 
 
 @dataclass
 class AppConfig:
     """Main application configuration."""
+
     llm: LLMConfig = None
     safety: SafetyConfig = None
 
@@ -58,24 +66,30 @@ class ConfigManager:
         user_config_path = self.config_dir / "user.json"
         if user_config_path.exists():
             try:
-                with open(user_config_path, encoding='utf-8') as f:
+                with open(user_config_path, encoding="utf-8") as f:
                     user_data = self._parse_json_with_comments(f.read())
                     self._update_config(config, user_data)
             except (json.JSONDecodeError, Exception) as e:
                 # If JSON parsing fails, try to extract only JSON part
                 try:
-                    with open(user_config_path, encoding='utf-8') as f:
+                    with open(user_config_path, encoding="utf-8") as f:
                         content = f.read()
                         # Find JSON part (starts after comments)
-                        json_start = content.find('{')
+                        json_start = content.find("{")
                         if json_start >= 0:
                             json_part = content[json_start:]
                             user_data = json.loads(json_part)
                             self._update_config(config, user_data)
                         else:
-                            print(f"警告: 无法解析配置文件 {user_config_path}: {e}", file=sys.stderr)
+                            print(
+                                f"警告: 无法解析配置文件 {user_config_path}: {e}",
+                                file=sys.stderr,
+                            )
                 except Exception:
-                    print(f"警告: 无法解析配置文件 {user_config_path}: {e}", file=sys.stderr)
+                    print(
+                        f"警告: 无法解析配置文件 {user_config_path}: {e}",
+                        file=sys.stderr,
+                    )
 
         # Override with environment variables
         if api_key := os.getenv("NL2CMD_API_KEY"):
@@ -90,14 +104,14 @@ class ConfigManager:
     def _parse_json_with_comments(self, content: str) -> Dict[str, Any]:
         """Parse JSON content with comments."""
         # Remove lines that start with #
-        lines = content.split('\n')
+        lines = content.split("\n")
         json_lines = []
         for line in lines:
             stripped = line.strip()
-            if stripped and not stripped.startswith('#'):
+            if stripped and not stripped.startswith("#"):
                 json_lines.append(line)
 
-        return json.loads('\n'.join(json_lines))
+        return json.loads("\n".join(json_lines))
 
     def _update_config(self, config: AppConfig, data: Dict[str, Any]) -> None:
         """Recursively update configuration object."""
@@ -116,7 +130,7 @@ class ConfigManager:
         user_config_path = self.config_dir / "user.json"
         config_dict = asdict(config)
 
-        with open(user_config_path, 'w', encoding='utf-8') as f:
+        with open(user_config_path, "w", encoding="utf-8") as f:
             json.dump(config_dict, f, indent=2, ensure_ascii=False)
 
     def get_default_config_path(self) -> Path:
@@ -130,6 +144,7 @@ class ConfigManager:
         try:
             # Get the package directory and find the project config
             import nl2cmd
+
             package_dir = Path(nl2cmd.__file__).parent
             project_default = package_dir.parent.parent / "config" / "default.json"
             if project_default.exists():
@@ -170,7 +185,7 @@ class ConfigManager:
                 "api_key": "",
                 "base_url": "https://api.openai.com/v1",
                 "model": "gpt-4",
-                "timeout": 30
+                "timeout": 30,
             },
             "safety": {
                 "danger_commands": [
@@ -178,16 +193,16 @@ class ConfigManager:
                     "sudo",
                     "format",
                     "fdisk",
-                    ":(){ :|:& };:"
+                    ":(){ :|:& };:",
                 ],
-                "require_confirmation": True
-            }
+                "require_confirmation": True,
+            },
         }
 
         try:
             # Try to read default configuration from file
             if default_config_path.exists():
-                with open(default_config_path, 'r', encoding='utf-8') as f:
+                with open(default_config_path, encoding="utf-8") as f:
                     default_config = json.load(f)
 
             # Create user configuration directory if not exists
@@ -197,9 +212,11 @@ class ConfigManager:
             self._create_config_with_comments(user_config_path, default_config)
 
         except Exception as e:
-            raise RuntimeError(f"创建用户配置文件失败: {e}")
+            raise RuntimeError(f"创建用户配置文件失败: {e}") from e
 
-    def _create_config_with_comments(self, user_config_path: Path, default_config: Dict[str, Any]) -> None:
+    def _create_config_with_comments(
+        self, user_config_path: Path, default_config: Dict[str, Any]
+    ) -> None:
         """Create configuration file with helpful comments."""
         comment_template = """# nl2cmd 用户配置文件
 #
@@ -224,11 +241,11 @@ class ConfigManager:
 """
 
         # Write comments first
-        with open(user_config_path, 'w', encoding='utf-8') as f:
+        with open(user_config_path, "w", encoding="utf-8") as f:
             f.write(comment_template)
 
         # Append JSON configuration
-        with open(user_config_path, 'a', encoding='utf-8') as f:
+        with open(user_config_path, "a", encoding="utf-8") as f:
             json.dump(default_config, f, indent=2, ensure_ascii=False)
 
     def get_config_file_info(self) -> Dict[str, Any]:
@@ -237,9 +254,9 @@ class ConfigManager:
         default_config_path = self.get_default_config_path()
 
         return {
-            'config_dir': str(self.config_dir),
-            'user_config': str(user_config_path),
-            'user_config_exists': user_config_path.exists(),
-            'default_config': str(default_config_path),
-            'default_config_exists': default_config_path.exists()
+            "config_dir": str(self.config_dir),
+            "user_config": str(user_config_path),
+            "user_config_exists": user_config_path.exists(),
+            "default_config": str(default_config_path),
+            "default_config_exists": default_config_path.exists(),
         }

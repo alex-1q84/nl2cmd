@@ -9,14 +9,13 @@ class SimpleLLMClient:
     """Simplified LLM client for pure command generation."""
 
     def __init__(self, config):
-        self.client = OpenAI(
-            api_key=config.api_key,
-            base_url=config.base_url
-        )
+        self.client = OpenAI(api_key=config.api_key, base_url=config.base_url)
         self.model = config.model
         self.timeout = config.timeout
 
-    def generate_command(self, query: str, context: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def generate_command(
+        self, query: str, context: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         """Generate command from natural language query."""
         prompt = self._build_prompt(query, context or {})
 
@@ -34,13 +33,13 @@ class SimpleLLMClient:
 3. 严格按格式回复：命令: <command>\n说明: <explanation>
 4. 不要包含多余的解释、建议或其他内容
 5. 优先考虑当前工作目录的上下文信息
-6. 如果查询不明确或存在风险，可以生成空命令并在说明中说明"""
+6. 如果查询不明确或存在风险，可以生成空命令并在说明中说明""",
                     },
-                    {"role": "user", "content": prompt}
+                    {"role": "user", "content": prompt},
                 ],
                 temperature=0.1,
                 timeout=self.timeout,
-                max_tokens=200
+                max_tokens=200,
             )
 
             content = response.choices[0].message.content
@@ -50,7 +49,7 @@ class SimpleLLMClient:
             return {
                 "command": "",
                 "explanation": f"API调用失败: {str(e)}",
-                "safety_level": "error"
+                "safety_level": "error",
             }
 
     def _build_prompt(self, query: str, context: Dict[str, Any]) -> str:
@@ -72,7 +71,7 @@ class SimpleLLMClient:
 
     def _parse_response(self, content: str) -> Dict[str, Any]:
         """Parse LLM response and extract command and explanation."""
-        lines = content.strip().split('\n')
+        lines = content.strip().split("\n")
         command = ""
         explanation = ""
 
@@ -85,11 +84,16 @@ class SimpleLLMClient:
         # If no explicit command format, try to extract the first line as command
         if not command and not explanation:
             # Look for command-like patterns
-            lines = content.strip().split('\n')
+            lines = content.strip().split("\n")
             for line in lines:
                 line = line.strip()
                 # Skip empty lines and obvious explanations
-                if line and not line.startswith('#') and not line.startswith('说明') and not line.startswith('这里'):
+                if (
+                    line
+                    and not line.startswith("#")
+                    and not line.startswith("说明")
+                    and not line.startswith("这里")
+                ):
                     command = line
                     break
 
@@ -102,7 +106,7 @@ class SimpleLLMClient:
         return {
             "command": command,
             "explanation": explanation,
-            "safety_level": self._check_safety(command) if command else "safe"
+            "safety_level": self._check_safety(command) if command else "safe",
         }
 
     def _check_safety(self, command: str) -> str:
@@ -121,7 +125,7 @@ class SimpleLLMClient:
             "chmod -R 777 /",
             "dd if=/dev/zero",
             "> /dev/sda",
-            "mv ~ /dev/null"
+            "mv ~ /dev/null",
         ]
 
         for pattern in danger_patterns:
@@ -135,7 +139,7 @@ class SimpleLLMClient:
             "chmod 777",
             "chown",
             "dd",
-            "find . -delete"
+            "find . -delete",
         ]
 
         for pattern in risky_patterns:

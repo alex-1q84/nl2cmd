@@ -28,7 +28,7 @@ def check_command_safety(command: str, danger_patterns: List[str] = None) -> str
             "reboot",
             "halt",
             "> /dev/sda",
-            "mv ~ /dev/null"
+            "mv ~ /dev/null",
         ]
 
     command_lower = command.lower()
@@ -49,7 +49,7 @@ def check_command_safety(command: str, danger_patterns: List[str] = None) -> str
         "dd if=",
         "find . -delete",
         "git clean -fd",
-        "git reset --hard"
+        "git reset --hard",
     ]
 
     for pattern in risky_patterns:
@@ -65,15 +65,7 @@ def validate_command_syntax(command: str) -> tuple[bool, str]:
         return False, "空命令"
 
     # Check for basic shell injection patterns
-    suspicious_patterns = [
-        "; rm",
-        "&& rm",
-        "| rm",
-        "`rm",
-        "$(rm",
-        "rm *.*",
-        "rm -rf *"
-    ]
+    suspicious_patterns = ["; rm", "&& rm", "| rm", "`rm", "$(rm", "rm *.*", "rm -rf *"]
 
     for pattern in suspicious_patterns:
         if pattern in command.lower():

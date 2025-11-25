@@ -5,33 +5,36 @@ import platform
 import shutil
 import subprocess
 import sys
-from pathlib import Path
 from typing import Any, Dict, Optional
 
 
 # Simple color output class
 class Colors:
     """ANSI color codes for terminal output."""
-    RED = '\033[91m'
-    GREEN = '\033[92m'
-    YELLOW = '\033[93m'
-    BLUE = '\033[94m'
-    MAGENTA = '\033[95m'
-    CYAN = '\033[96m'
-    WHITE = '\033[97m'
-    BOLD = '\033[1m'
-    END = '\033[0m'
+
+    RED = "\033[91m"
+    GREEN = "\033[92m"
+    YELLOW = "\033[93m"
+    BLUE = "\033[94m"
+    MAGENTA = "\033[95m"
+    CYAN = "\033[96m"
+    WHITE = "\033[97m"
+    BOLD = "\033[1m"
+    END = "\033[0m"
 
     @staticmethod
     def supports_color() -> bool:
         """Check if terminal supports color output."""
         return (
-            hasattr(sys.stderr, "isatty") and sys.stderr.isatty() and
-            platform.system() != 'Windows'
+            hasattr(sys.stderr, "isatty")
+            and sys.stderr.isatty()
+            and platform.system() != "Windows"
         )
 
 
-def colored_print(text: str, color: str = Colors.WHITE, use_color: bool = None, file=None) -> None:
+def colored_print(
+    text: str, color: str = Colors.WHITE, use_color: bool = None, file=None
+) -> None:
     """Print text with color."""
     if use_color is None:
         use_color = Colors.supports_color()
@@ -81,10 +84,10 @@ def get_current_context() -> Dict[str, Any]:
     """Get current system context using built-in packages."""
     try:
         cwd = os.getcwd()
-        is_git = os.path.exists(os.path.join(cwd, '.git'))
+        is_git = os.path.exists(os.path.join(cwd, ".git"))
 
         # Get current user
-        username = os.getenv('USER', os.getenv('USERNAME', 'unknown'))
+        username = os.getenv("USER", os.getenv("USERNAME", "unknown"))
 
         # Get OS info
         os_info = f"{platform.system()} {platform.release()}"
@@ -101,11 +104,13 @@ def get_current_context() -> Dict[str, Any]:
             "is_git_repo": False,
             "username": "unknown",
             "os_info": "unknown",
-            "error": str(e)
+            "error": str(e),
         }
 
 
-def format_simple_command_output(command: str, explanation: str = "", safety_level: str = "safe") -> str:
+def format_simple_command_output(
+    command: str, explanation: str = "", safety_level: str = "safe"
+) -> str:
     """Simple command output formatter - kept for compatibility."""
     if not command:
         return ""
@@ -147,27 +152,27 @@ def detect_editor() -> str:
         Editor command string
     """
     # Priority 1: Check EDITOR environment variable
-    editor = os.getenv('EDITOR')
+    editor = os.getenv("EDITOR")
     if editor and editor.strip():
         return editor.strip()
 
     # Priority 2: Check VISUAL environment variable
-    editor = os.getenv('VISUAL')
+    editor = os.getenv("VISUAL")
     if editor and editor.strip():
         return editor.strip()
 
     # Priority 3: Check for common editors
     common_editors = [
-        'code',      # VS Code
-        'vim',       # Vim
-        'nano',      # Nano
-        'emacs',     # Emacs
-        'vi',        # Vi
-        'notepad',   # Windows Notepad
-        'gedit',     # GNOME Text Editor
-        'kate',      # KDE Advanced Text Editor
-        'subl',      # Sublime Text
-        'atom'       # Atom
+        "code",  # VS Code
+        "vim",  # Vim
+        "nano",  # Nano
+        "emacs",  # Emacs
+        "vi",  # Vi
+        "notepad",  # Windows Notepad
+        "gedit",  # GNOME Text Editor
+        "kate",  # KDE Advanced Text Editor
+        "subl",  # Sublime Text
+        "atom",  # Atom
     ]
 
     for editor in common_editors:
@@ -175,7 +180,7 @@ def detect_editor() -> str:
             return editor
 
     # Priority 4: Fallback to nano (should be available on most systems)
-    return 'nano'
+    return "nano"
 
 
 def open_editor(file_path: str, editor: Optional[str] = None) -> bool:
@@ -215,9 +220,9 @@ def get_editor_info() -> Dict[str, Any]:
     editor = detect_editor()
 
     return {
-        'editor': editor,
-        'available': shutil.which(editor) is not None,
-        'editor_env': os.getenv('EDITOR', '未设置'),
-        'visual_env': os.getenv('VISUAL', '未设置'),
-        'os_platform': platform.system()
+        "editor": editor,
+        "available": shutil.which(editor) is not None,
+        "editor_env": os.getenv("EDITOR", "未设置"),
+        "visual_env": os.getenv("VISUAL", "未设置"),
+        "os_platform": platform.system(),
     }

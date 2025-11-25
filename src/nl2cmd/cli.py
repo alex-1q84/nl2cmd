@@ -21,50 +21,24 @@ def create_parser() -> argparse.ArgumentParser:
         prog="nl2cmd",
         description="自然语言转命令行工具 - 纯命令生成器",
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=format_help_text()
+        epilog=format_help_text(),
     )
 
-    parser.add_argument(
-        "query",
-        nargs="?",
-        help="自然语言描述的命令需求"
-    )
+    parser.add_argument("query", nargs="?", help="自然语言描述的命令需求")
+
+    parser.add_argument("--explain", action="store_true", help="显示命令说明")
+
+    parser.add_argument("--safe", action="store_true", help="显示安全警告（危险操作）")
+
+    parser.add_argument("--config", type=str, help="指定配置文件路径")
+
+    parser.add_argument("--no-color", action="store_true", help="禁用彩色输出")
 
     parser.add_argument(
-        "--explain",
-        action="store_true",
-        help="显示命令说明"
+        "--edit-config", action="store_true", help="打开编辑器编辑用户配置文件"
     )
 
-    parser.add_argument(
-        "--safe",
-        action="store_true",
-        help="显示安全警告（危险操作）"
-    )
-
-    parser.add_argument(
-        "--config",
-        type=str,
-        help="指定配置文件路径"
-    )
-
-    parser.add_argument(
-        "--no-color",
-        action="store_true",
-        help="禁用彩色输出"
-    )
-
-    parser.add_argument(
-        "--edit-config",
-        action="store_true",
-        help="打开编辑器编辑用户配置文件"
-    )
-
-    parser.add_argument(
-        "--version",
-        action="version",
-        version="nl2cmd 0.1.0"
-    )
+    parser.add_argument("--version", action="version", version="nl2cmd 0.1.0")
 
     return parser
 
@@ -73,6 +47,7 @@ def check_dependencies() -> bool:
     """Check if required dependencies are available."""
     try:
         import openai  # noqa: F401
+
         return True
     except ImportError:
         print("错误: 缺少 openai 依赖包")
@@ -107,9 +82,14 @@ def edit_config_file(config_manager: ConfigManager, use_color: bool = True) -> N
         sys.exit(1)
 
 
-def format_command_result(command: str, explanation: str, safety_level: str,
-                         show_explain: bool = False, show_safe: bool = False,
-                         use_color: bool = True) -> str:
+def format_command_result(
+    command: str,
+    explanation: str,
+    safety_level: str,
+    show_explain: bool = False,
+    show_safe: bool = False,
+    use_color: bool = True,
+) -> str:
     """Format command output based on flags."""
     if not command:
         return ""
@@ -128,8 +108,13 @@ def format_command_result(command: str, explanation: str, safety_level: str,
     return "\n".join(lines)
 
 
-def generate_command(query: str, config, show_explain: bool = False,
-                    show_safe: bool = False, use_color: bool = True) -> str:
+def generate_command(
+    query: str,
+    config,
+    show_explain: bool = False,
+    show_safe: bool = False,
+    use_color: bool = True,
+) -> str:
     """Generate command from query."""
     try:
         # Get current context
@@ -152,7 +137,7 @@ def generate_command(query: str, config, show_explain: bool = False,
             result["safety_level"],
             show_explain,
             show_safe,
-            use_color
+            use_color,
         )
 
     except Exception:
@@ -195,8 +180,9 @@ def main() -> None:
             # Custom config path
             config_path = Path(args.config)
             if config_path.exists():
-                with open(config_path, encoding='utf-8') as f:
+                with open(config_path, encoding="utf-8") as f:
                     import json
+
                     json.load(f)  # Custom config loading would go here
 
         config = config_manager.load_config()
@@ -206,21 +192,28 @@ def main() -> None:
             error_msg = "未设置 NL2CMD API Key"
             if use_color:
                 colored_print(f"错误: {error_msg}", Colors.RED, file=sys.stderr)
-                colored_print("请设置环境变量: export NL2CMD_API_KEY='your-api-key'", Colors.YELLOW, file=sys.stderr)
-                colored_print("或在配置文件中设置: ~/.config/nl2cmd/user.json", Colors.YELLOW, file=sys.stderr)
+                colored_print(
+                    "请设置环境变量: export NL2CMD_API_KEY='your-api-key'",
+                    Colors.YELLOW,
+                    file=sys.stderr,
+                )
+                colored_print(
+                    "或在配置文件中设置: ~/.config/nl2cmd/user.json",
+                    Colors.YELLOW,
+                    file=sys.stderr,
+                )
             else:
                 print(f"错误: {error_msg}", file=sys.stderr)
-                print("请设置环境变量: export NL2CMD_API_KEY='your-api-key'", file=sys.stderr)
+                print(
+                    "请设置环境变量: export NL2CMD_API_KEY='your-api-key'",
+                    file=sys.stderr,
+                )
                 print("或在配置文件中设置: ~/.config/nl2cmd/user.json", file=sys.stderr)
             sys.exit(1)
 
         # Generate and output command
         command_output = generate_command(
-            args.query,
-            config,
-            args.explain,
-            args.safe,
-            use_color
+            args.query, config, args.explain, args.safe, use_color
         )
 
         if command_output:
