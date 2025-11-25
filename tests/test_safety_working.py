@@ -1,14 +1,18 @@
 """
 安全检查功能测试 - 专注实际工作的功能
 """
-import pytest
-import sys
+
 import os
+import sys
 
 # 添加项目路径
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from nl2cmd.core import check_command_safety, validate_command_syntax, get_safety_suggestions
+from nl2cmd.core import (
+    check_command_safety,
+    get_safety_suggestions,
+    validate_command_syntax,
+)
 
 
 class TestWorkingSafetyFunctions:
@@ -16,7 +20,11 @@ class TestWorkingSafetyFunctions:
 
     def test_core_functions_import(self):
         """测试核心安全函数导入"""
-        from nl2cmd.core import check_command_safety, validate_command_syntax, get_safety_suggestions
+        from nl2cmd.core import (
+            check_command_safety,
+            get_safety_suggestions,
+            validate_command_syntax,
+        )
 
         assert callable(check_command_safety)
         assert callable(validate_command_syntax)
@@ -37,12 +45,14 @@ class TestWorkingSafetyFunctions:
             "reboot",
             "halt",
             "> /dev/sda",
-            "mv ~ /dev/null"
+            "mv ~ /dev/null",
         ]
 
         for command in dangerous_commands:
             result = check_command_safety(command)
-            assert result in ["danger", "warning"], f"危险命令 '{command}' 应该被检测为危险或警告，实际得到: {result}"
+            assert result in ["danger", "warning"], (
+                f"危险命令 '{command}' 应该被检测为危险或警告，实际得到: {result}"
+            )
 
     def test_warning_commands_are_detected(self):
         """测试需要警告的命令被正确检测"""
@@ -57,12 +67,14 @@ class TestWorkingSafetyFunctions:
             "dd if=input.txt of=output.txt",
             "find . -delete",
             "git clean -fd",
-            "git reset --hard"
+            "git reset --hard",
         ]
 
         for command in warning_commands:
             result = check_command_safety(command)
-            assert result == "warning", f"警告命令 '{command}' 应该被检测为 warning，实际得到: {result}"
+            assert result == "warning", (
+                f"警告命令 '{command}' 应该被检测为 warning，实际得到: {result}"
+            )
 
     def test_safe_commands_are_safe(self):
         """测试安全命令被正确识别"""
@@ -85,12 +97,14 @@ class TestWorkingSafetyFunctions:
             "pwd",
             "date",
             "whoami",
-            "cat file.txt"
+            "cat file.txt",
         ]
 
         for command in safe_commands:
             result = check_command_safety(command)
-            assert result == "safe", f"安全命令 '{command}' 应该被检测为 safe，实际得到: {result}"
+            assert result == "safe", (
+                f"安全命令 '{command}' 应该被检测为 safe，实际得到: {result}"
+            )
 
     def test_command_syntax_validation(self):
         """测试命令语法验证功能"""
@@ -100,7 +114,7 @@ class TestWorkingSafetyFunctions:
             "grep 'pattern' file.txt",
             "echo 'hello world'",
             "find . -name '*.py'",
-            "cat README.md"
+            "cat README.md",
         ]
 
         for command in valid_cases:
@@ -116,13 +130,7 @@ class TestWorkingSafetyFunctions:
             assert "空命令" in message
 
         # 测试可疑模式
-        suspicious_cases = [
-            "ls; rm",
-            "cat && rm",
-            "find | rm",
-            "echo `rm",
-            "test $(rm"
-        ]
+        suspicious_cases = ["ls; rm", "cat && rm", "find | rm", "echo `rm", "test $(rm"]
 
         for command in suspicious_cases:
             is_valid, message = validate_command_syntax(command)
@@ -160,12 +168,14 @@ class TestWorkingSafetyFunctions:
             "RM -RF /",
             "SUDO rm -rf /",
             "FORMAT c:",
-            "DD IF=/DEV/ZERO OF=/DEV/SDA"
+            "DD IF=/DEV/ZERO OF=/DEV/SDA",
         ]
 
         for command in dangerous_variants:
             result = check_command_safety(command)
-            assert result in ["danger", "warning"], f"大写变体 '{command}' 应该被检测为危险"
+            assert result in ["danger", "warning"], (
+                f"大写变体 '{command}' 应该被检测为危险"
+            )
 
     def test_edge_cases_handling(self):
         """测试边界情况处理"""
@@ -181,12 +191,7 @@ class TestWorkingSafetyFunctions:
         """测试性能要求"""
         import time
 
-        test_commands = [
-            "ls -la",
-            "rm -rf /",
-            "sudo apt update",
-            "echo 'hello world'"
-        ]
+        test_commands = ["ls -la", "rm -rf /", "sudo apt update", "echo 'hello world'"]
 
         start_time = time.time()
 
@@ -208,7 +213,7 @@ class TestWorkingSafetyFunctions:
             "ls -la 测试目录",
             "echo '你好世界'",
             "find . -name '*.中文'",
-            "grep 'pattern' 文件.txt"
+            "grep 'pattern' 文件.txt",
         ]
 
         for command in unicode_commands:

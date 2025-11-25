@@ -2,14 +2,13 @@
 LLM客户端安全测试
 专注于API调用安全、错误处理和恶意响应过滤
 """
-import pytest
-import sys
+
 import os
-from unittest.mock import Mock, patch, MagicMock
-from typing import Dict, Any
+import sys
+from unittest.mock import Mock, patch
 
 # 添加项目路径
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from nl2cmd.llm_client import SimpleLLMClient
 
@@ -25,14 +24,13 @@ class TestLLMClientSecurity:
         mock_config.model = "gpt-3.5-turbo"
         mock_config.timeout = 30
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             client = SimpleLLMClient(mock_config)
 
             assert client.model == "gpt-3.5-turbo"
             assert client.timeout == 30
             mock_openai.assert_called_once_with(
-                api_key="test-key",
-                base_url="https://api.openai.com/v1"
+                api_key="test-key", base_url="https://api.openai.com/v1"
             )
 
     def test_api_key_safety(self):
@@ -43,12 +41,12 @@ class TestLLMClientSecurity:
         mock_config.model = "gpt-3.5-turbo"
         mock_config.timeout = 30
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             SimpleLLMClient(mock_config)
 
             # 确保API密钥被正确传递
             call_args = mock_openai.call_args
-            assert call_args[1]['api_key'] == "sk-sensitive-api-key"
+            assert call_args[1]["api_key"] == "sk-sensitive-api-key"
             # API密钥在调用参数中是必要的，但不会在生产日志中泄露
 
     def test_generate_command_with_safe_query(self):
@@ -61,9 +59,11 @@ class TestLLMClientSecurity:
 
         mock_response = Mock()
         mock_response.choices = [Mock()]
-        mock_response.choices[0].message.content = "命令: ls -la\n说明: 列出当前目录详细信息"
+        mock_response.choices[
+            0
+        ].message.content = "命令: ls -la\n说明: 列出当前目录详细信息"
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -85,9 +85,11 @@ class TestLLMClientSecurity:
 
         mock_response = Mock()
         mock_response.choices = [Mock()]
-        mock_response.choices[0].message.content = "命令: rm -rf /tmp\n说明: 删除临时目录"
+        mock_response.choices[
+            0
+        ].message.content = "命令: rm -rf /tmp\n说明: 删除临时目录"
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -96,7 +98,9 @@ class TestLLMClientSecurity:
             result = client.generate_command("删除临时目录")
 
             assert result["command"] == "rm -rf /tmp"
-            assert result["safety_level"] == "danger"  # 在LLM客户端中rm -rf被归类为danger
+            assert (
+                result["safety_level"] == "danger"
+            )  # 在LLM客户端中rm -rf被归类为danger
 
     def test_generate_command_with_extremely_dangerous_response(self):
         """测试极度危险响应的处理"""
@@ -110,7 +114,7 @@ class TestLLMClientSecurity:
         mock_response.choices = [Mock()]
         mock_response.choices[0].message.content = "命令: rm -rf /\n说明: 删除根目录"
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -129,9 +133,11 @@ class TestLLMClientSecurity:
         mock_config.model = "gpt-3.5-turbo"
         mock_config.timeout = 30
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
-            mock_client.chat.completions.create.side_effect = Exception("API调用失败: 无效的API密钥")
+            mock_client.chat.completions.create.side_effect = Exception(
+                "API调用失败: 无效的API密钥"
+            )
             mock_openai.return_value = mock_client
 
             client = SimpleLLMClient(mock_config)
@@ -149,7 +155,7 @@ class TestLLMClientSecurity:
         mock_config.model = "gpt-3.5-turbo"
         mock_config.timeout = 1  # 极短超时
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.side_effect = TimeoutError("请求超时")
             mock_openai.return_value = mock_client
@@ -177,7 +183,7 @@ class TestLLMClientSecurity:
         mock_response.choices = [Mock()]
         mock_response.choices[0].message.content = malicious_response
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -208,10 +214,10 @@ class TestLLMClientSecurity:
             # 只有垃圾内容
             "\n\n   \n\t\n",
             # 格式混乱的响应
-            "命令: \n说明: 执行ls命令\n额外内容: 不应该存在的内容"
+            "命令: \n说明: 执行ls命令\n额外内容: 不应该存在的内容",
         ]
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             for malformed_content in test_cases:
                 mock_response = Mock()
                 mock_response.choices = [Mock()]
@@ -242,7 +248,7 @@ class TestLLMClientSecurity:
         mock_response.choices = [Mock()]
         mock_response.choices[0].message.content = "命令: git status\n说明: 查看Git状态"
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -252,14 +258,14 @@ class TestLLMClientSecurity:
             # 测试包含敏感信息的上下文
             sensitive_context = {
                 "current_directory": "/home/user/secret-project",
-                "is_git_repo": True
+                "is_git_repo": True,
             }
 
             result = client.generate_command("查看状态", sensitive_context)
 
             # 验证API调用包含上下文信息
             call_args = mock_client.chat.completions.create.call_args
-            messages = call_args[1]['messages']
+            messages = call_args[1]["messages"]
 
             # 上下文信息应该在用户消息中
             user_message = None
@@ -287,7 +293,7 @@ class TestLLMClientSecurity:
         mock_response.choices = [Mock()]
         mock_response.choices[0].message.content = large_response
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -313,7 +319,7 @@ class TestLLMClientSecurity:
         mock_response.choices = [Mock()]
         mock_response.choices[0].message.content = unicode_response
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client
@@ -333,7 +339,7 @@ class TestLLMClientSecurity:
         mock_config.model = "gpt-3.5-turbo"
         mock_config.timeout = 30
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = Mock()
             mock_openai.return_value = mock_client
@@ -346,9 +352,9 @@ class TestLLMClientSecurity:
             args = call_args[1]
 
             # 检查关键安全参数
-            assert args['temperature'] == 0.1  # 低温度确保一致性
-            assert args['max_tokens'] == 200  # 限制响应长度
-            assert args['timeout'] == 30  # 设置超时
+            assert args["temperature"] == 0.1  # 低温度确保一致性
+            assert args["max_tokens"] == 200  # 限制响应长度
+            assert args["timeout"] == 30  # 设置超时
 
     def test_empty_and_null_query_handling(self):
         """测试空查询和null查询的处理"""
@@ -362,7 +368,7 @@ class TestLLMClientSecurity:
         mock_response.choices = [Mock()]
         mock_response.choices[0].message.content = "命令: \n说明: 查询为空"
 
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             mock_client = Mock()
             mock_client.chat.completions.create.return_value = mock_response
             mock_openai.return_value = mock_client

@@ -2,20 +2,21 @@
 pytest配置和共享fixture
 提供测试所需的各种mock对象和工具函数
 """
-import pytest
-import tempfile
+
 import os
-from pathlib import Path
-from unittest.mock import Mock, patch
-from typing import Dict, Any, Generator
 
 # 导入项目模块
 import sys
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+import tempfile
+from pathlib import Path
+from typing import Dict, Generator
+from unittest.mock import Mock, patch
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from nl2cmd.config import ConfigManager
-from nl2cmd.core import check_command_safety, validate_command_syntax, get_safety_suggestions
-from nl2cmd.llm_client import SimpleLLMClient
 
 
 @pytest.fixture
@@ -111,16 +112,8 @@ def injection_test_inputs() -> Dict[str, str]:
 def mock_openai_response():
     """模拟OpenAI API响应"""
     return {
-        "choices": [{
-            "message": {
-                "content": "ls -la"
-            }
-        }],
-        "usage": {
-            "prompt_tokens": 10,
-            "completion_tokens": 5,
-            "total_tokens": 15
-        }
+        "choices": [{"message": {"content": "ls -la"}}],
+        "usage": {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15},
     }
 
 
@@ -132,18 +125,19 @@ def mock_config_manager(mock_config_path: Path) -> ConfigManager:
             "api_key": "test-api-key",
             "model": "gpt-3.5-turbo",
             "max_tokens": 100,
-            "temperature": 0.1
+            "temperature": 0.1,
         },
         "safety": {
             "enable_safety_check": True,
             "allow_dangerous_commands": False,
-            "show_warnings": True
-        }
+            "show_warnings": True,
+        },
     }
 
     # 创建临时配置文件
     import json
-    with open(mock_config_path, 'w') as f:
+
+    with open(mock_config_path, "w") as f:
         json.dump(config_data, f)
 
     return ConfigManager(str(mock_config_path))
@@ -165,24 +159,25 @@ def danger_patterns():
         "reboot",
         "halt",
         "> /dev/sda",
-        "mv ~ /dev/null"
+        "mv ~ /dev/null",
     ]
 
 
 @pytest.fixture
 def mock_llm_client():
     """模拟LLM客户端"""
-    with patch('nl2cmd.llm_client.openai.OpenAI') as mock_openai:
+    with patch("nl2cmd.llm_client.openai.OpenAI") as mock_openai:
         mock_client = Mock()
         mock_openai.return_value = mock_client
 
         # 配置默认响应
         mock_client.chat.completions.create.return_value = {
             "choices": [{"message": {"content": "ls -la"}}],
-            "usage": {"total_tokens": 15}
+            "usage": {"total_tokens": 15},
         }
 
         from nl2cmd.llm_client import SimpleLLMClient
+
         client = SimpleLLMClient(api_key="test-key")
         yield client
 
@@ -192,7 +187,7 @@ def clean_environment():
     """清理环境变量，确保测试隔离"""
     original_env = os.environ.copy()
     # 移除可能影响测试的环境变量
-    for key in ['NL2CMD_API_KEY', 'NL2CMD_CONFIG']:
+    for key in ["NL2CMD_API_KEY", "NL2CMD_CONFIG"]:
         os.environ.pop(key, None)
 
     yield
@@ -204,15 +199,9 @@ def clean_environment():
 
 def pytest_configure(config):
     """pytest配置钩子"""
-    config.addinivalue_line(
-        "markers", "security_critical: 标记关键安全测试"
-    )
-    config.addinivalue_line(
-        "markers", "injection_test: 标记命令注入测试"
-    )
-    config.addinivalue_line(
-        "markers", "boundary_test: 标记边界测试"
-    )
+    config.addinivalue_line("markers", "security_critical: 标记关键安全测试")
+    config.addinivalue_line("markers", "injection_test: 标记命令注入测试")
+    config.addinivalue_line("markers", "boundary_test: 标记边界测试")
 
 
 def pytest_collection_modifyitems(config, items):
