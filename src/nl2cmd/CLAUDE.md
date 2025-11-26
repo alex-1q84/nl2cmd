@@ -18,9 +18,9 @@ nl2cmd 核心模块负责自然语言到 shell 命令的转换，包含：
 ## 入口与启动
 
 ### 主入口点
-- **`cli.py`**: `main()` 函数 - CLI 主入口 (244行代码)
-- **`__main__.py`**: 模块直接运行入口 (`python -m nl2cmd`) (7行代码)
-- **`__init__.py`**: 模块初始化，定义版本号 (4行代码)
+- **`cli.py`**: `main()` 函数 - CLI 主入口
+- **`__main__.py`**: 模块直接运行入口 (`python -m nl2cmd`)
+- **`__init__.py`**: 模块初始化，定义版本号
 - **CLI 安装点**: 通过 `pyproject.toml` 配置为 `nl2cmd` 命令
 
 ### 启动流程
@@ -67,10 +67,10 @@ httpx>=0.25.0     # HTTP 请求库 (OpenAI 依赖)
 ### 内部模块依赖图
 ```mermaid
 graph TD
-    A["cli.py (244行)"] --> B["config.py (176行)"]
-    A --> C["llm_client.py (146行)"]
-    A --> D["utils.py (224行)"]
-    A --> E["core.py (106行)"]
+    A["cli.py"] --> B["config.py"]
+    A --> C["llm_client.py"]
+    A --> D["utils.py"]
+    A --> E["core.py"]
 
     B --> F["dataclasses"]
     B --> G["json/pathlib"]
@@ -132,7 +132,7 @@ class AppConfig:
 
 ## 核心代码分析
 
-### CLI 模块 (`cli.py`) - 244行
+### CLI 模块 (`cli.py`)
 **主要功能**:
 - 参数解析和验证 (`create_parser`)
 - 依赖检查 (`check_dependencies`)
@@ -145,7 +145,7 @@ class AppConfig:
 - 支持多种输出模式 (--explain, --safe)
 - 环境变量配置支持
 
-### LLM 客户端 (`llm_client.py`) - 146行
+### LLM 客户端 (`llm_client.py`)
 **主要功能**:
 - OpenAI API 集成
 - 智能提示词构建
@@ -157,7 +157,7 @@ class AppConfig:
 - 最大令牌数 200 (限制响应长度)
 - 内置安全检查机制
 
-### 安全检查 (`core.py`) - 106行
+### 安全检查 (`core.py`)
 **主要功能**:
 - 危险命令模式匹配
 - 命令语法验证
@@ -167,7 +167,7 @@ class AppConfig:
 - 极危险模式: 10种 (`rm -rf /`, `format`, `fdisk` 等)
 - 警告模式: 9种 (`rm -rf`, `sudo`, `chmod 777` 等)
 
-### 工具函数 (`utils.py`) - 224行
+### 工具函数 (`utils.py`)
 **主要功能**:
 - 系统上下文检测
 - 编辑器自动检测
@@ -223,7 +223,7 @@ class AppConfig:
 ## 性能特性
 
 ### 当前性能特点
-- **轻量级**: 总代码量 907行 (不含注释和空行)
+- **轻量级**: 代码精简，功能专注
 - **最小依赖**: 仅依赖 openai 和 httpx
 - **快速启动**: 无重型初始化过程
 - **内存友好**: 使用内置包，无额外内存开销
@@ -252,19 +252,19 @@ A: 在 `cli.py` 的 `create_parser()` 函数中添加新的 `add_argument()` 调
 
 ## 相关文件清单
 
-### 核心模块文件统计 (907行代码)
-- `__init__.py` - 模块初始化和版本定义 (4行)
-- `__main__.py` - 模块运行入口 (7行)
-- `cli.py` - CLI 接口实现 (244行) ✅ 已完整分析
-- `core.py` - 安全检查逻辑 (106行) ✅ 已完整分析
-- `config.py` - 配置管理 (176行) ✅ 已完整分析
-- `llm_client.py` - LLM 客户端 (146行) ✅ 已完整分析
-- `utils.py` - 工具函数集合 (224行) ✅ 已完整分析
+### 核心模块文件清单
+- `__init__.py` - 模块初始化和版本定义
+- `__main__.py` - 模块运行入口
+- `cli.py` - CLI 接口实现 ✅ 已完整分析
+- `core.py` - 安全检查逻辑 ✅ 已完整分析
+- `config.py` - 配置管理 ✅ 已完整分析
+- `llm_client.py` - LLM 客户端 ✅ 已完整分析
+- `utils.py` - 工具函数集合 ✅ 已完整分析
 
 ### 配置文件
-- `../config/default.json` - 默认配置模板 (19行)
-- `../config/user.json` - 用户配置示例 (35行)
-- `../../pyproject.toml` - 项目构建配置 (81行)
+- `../config/default.json` - 默认配置模板
+- `../config/user.json` - 用户配置示例
+- `../../pyproject.toml` - 项目构建配置
 
 ### 忽略文件
 - `../../.gitignore` - Python 项目忽略规则

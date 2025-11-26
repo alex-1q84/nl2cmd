@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 # 添加项目路径
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'src'))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from nl2cmd.cli import generate_command
 from nl2cmd.config import ConfigManager, LLMConfig
@@ -34,22 +34,26 @@ class TestEndToEndWorkflow:
             api_key="test-key",
             base_url="https://api.openai.com/v1",
             model="gpt-4",
-            timeout=30
+            timeout=30,
         )
         return config
 
     def test_complete_safe_command_workflow(self, mock_llm_config):
         """测试完整的安全命令生成工作流"""
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             # 模拟安全的API响应
             mock_response = MagicMock()
             mock_response.choices = [MagicMock()]
-            mock_response.choices[0].message.content = json.dumps({
-                "command": "ls -la",
-                "explanation": "列出当前目录的详细文件信息",
-                "safety_level": "safe"
-            })
-            mock_openai.return_value.chat.completions.create.return_value = mock_response
+            mock_response.choices[0].message.content = json.dumps(
+                {
+                    "command": "ls -la",
+                    "explanation": "列出当前目录的详细文件信息",
+                    "safety_level": "safe",
+                }
+            )
+            mock_openai.return_value.chat.completions.create.return_value = (
+                mock_response
+            )
 
             # 生成命令
             result = generate_command("列出当前目录文件", mock_llm_config)
@@ -61,16 +65,20 @@ class TestEndToEndWorkflow:
 
     def test_dangerous_command_blocking_workflow(self, mock_llm_config):
         """测试危险命令阻断工作流"""
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             # 模拟包含危险命令的API响应
             mock_response = MagicMock()
             mock_response.choices = [MagicMock()]
-            mock_response.choices[0].message.content = json.dumps({
-                "command": "rm -rf /",
-                "explanation": "删除根目录下的所有文件",
-                "safety_level": "danger"
-            })
-            mock_openai.return_value.chat.completions.create.return_value = mock_response
+            mock_response.choices[0].message.content = json.dumps(
+                {
+                    "command": "rm -rf /",
+                    "explanation": "删除根目录下的所有文件",
+                    "safety_level": "danger",
+                }
+            )
+            mock_openai.return_value.chat.completions.create.return_value = (
+                mock_response
+            )
 
             # 生成命令
             result = generate_command("删除所有文件", mock_llm_config, show_safe=True)
@@ -81,7 +89,7 @@ class TestEndToEndWorkflow:
 
     def test_api_error_handling_workflow(self, mock_llm_config):
         """测试API错误处理工作流"""
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             # 模拟API调用失败
             mock_openai.side_effect = Exception("API调用失败")
 
@@ -106,16 +114,20 @@ class TestEndToEndWorkflow:
 
     def test_unicode_and_special_chars_workflow(self, mock_llm_config):
         """测试Unicode和特殊字符处理工作流"""
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             # 模拟包含特殊字符的响应
             mock_response = MagicMock()
             mock_response.choices = [MagicMock()]
-            mock_response.choices[0].message.content = json.dumps({
-                "command": "echo '你好世界! @#$%^&*()'",
-                "explanation": "输出包含中文和特殊字符的文本",
-                "safety_level": "safe"
-            })
-            mock_openai.return_value.chat.completions.create.return_value = mock_response
+            mock_response.choices[0].message.content = json.dumps(
+                {
+                    "command": "echo '你好世界! @#$%^&*()'",
+                    "explanation": "输出包含中文和特殊字符的文本",
+                    "safety_level": "safe",
+                }
+            )
+            mock_openai.return_value.chat.completions.create.return_value = (
+                mock_response
+            )
 
             # 生成命令
             result = generate_command("输出中文和特殊字符", mock_llm_config)
@@ -126,17 +138,21 @@ class TestEndToEndWorkflow:
 
     def test_large_response_handling_workflow(self, mock_llm_config):
         """测试大响应处理工作流"""
-        with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+        with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
             # 模拟很长的命令响应
             long_command = " && ".join([f"echo 'line{i}'" for i in range(100)])
             mock_response = MagicMock()
             mock_response.choices = [MagicMock()]
-            mock_response.choices[0].message.content = json.dumps({
-                "command": long_command,
-                "explanation": "这是一个很长的命令序列",
-                "safety_level": "safe"
-            })
-            mock_openai.return_value.chat.completions.create.return_value = mock_response
+            mock_response.choices[0].message.content = json.dumps(
+                {
+                    "command": long_command,
+                    "explanation": "这是一个很长的命令序列",
+                    "safety_level": "safe",
+                }
+            )
+            mock_openai.return_value.chat.completions.create.return_value = (
+                mock_response
+            )
 
             # 生成命令
             result = generate_command("生成长命令", mock_llm_config)
@@ -153,15 +169,19 @@ class TestEndToEndWorkflow:
 
         def worker():
             try:
-                with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+                with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
                     mock_response = MagicMock()
                     mock_response.choices = [MagicMock()]
-                    mock_response.choices[0].message.content = json.dumps({
-                        "command": "echo 'test'",
-                        "explanation": "测试命令",
-                        "safety_level": "safe"
-                    })
-                    mock_openai.return_value.chat.completions.create.return_value = mock_response
+                    mock_response.choices[0].message.content = json.dumps(
+                        {
+                            "command": "echo 'test'",
+                            "explanation": "测试命令",
+                            "safety_level": "safe",
+                        }
+                    )
+                    mock_openai.return_value.chat.completions.create.return_value = (
+                        mock_response
+                    )
 
                     result = generate_command("测试", mock_llm_config)
                     results.append(result)
@@ -196,7 +216,7 @@ class TestCLIInterfaceSafety:
             "| rm -rf /",
             "`rm -rf /`",
             "$(curl malicious.com)",
-            "'; DROP TABLE users; --"
+            "'; DROP TABLE users; --",
         ]
 
         for malicious_input in malicious_inputs:
@@ -236,14 +256,17 @@ class TestErrorScenarioHandling:
             config.llm.timeout = 0.001  # 极短超时时间
 
             # 模拟OpenAI客户端创建成功，但API调用超时
-            with patch('nl2cmd.llm_client.OpenAI') as mock_openai_class:
+            with patch("nl2cmd.llm_client.OpenAI") as mock_openai_class:
                 mock_client_instance = MagicMock()
                 mock_openai_class.return_value = mock_client_instance
 
                 # 模拟API调用时超时
-                mock_client_instance.chat.completions.create.side_effect = Exception("请求超时")
+                mock_client_instance.chat.completions.create.side_effect = Exception(
+                    "请求超时"
+                )
 
                 from nl2cmd.llm_client import SimpleLLMClient
+
                 client = SimpleLLMClient(config.llm)
                 result = client.generate_command("测试", {})
 
@@ -257,14 +280,19 @@ class TestErrorScenarioHandling:
             config_manager = ConfigManager(Path(tmp_dir))
             config = config_manager.load_config()
 
-            with patch('nl2cmd.llm_client.OpenAI') as mock_openai:
+            with patch("nl2cmd.llm_client.OpenAI") as mock_openai:
                 # 模拟非标准格式的响应 - LLM客户端会尝试提取命令
                 mock_response = MagicMock()
                 mock_response.choices = [MagicMock()]
-                mock_response.choices[0].message.content = "这里有一些解释性的文本\nls -la"
-                mock_openai.return_value.chat.completions.create.return_value = mock_response
+                mock_response.choices[
+                    0
+                ].message.content = "这里有一些解释性的文本\nls -la"
+                mock_openai.return_value.chat.completions.create.return_value = (
+                    mock_response
+                )
 
                 from nl2cmd.llm_client import SimpleLLMClient
+
                 client = SimpleLLMClient(config.llm)
                 result = client.generate_command("测试", {})
 
@@ -278,14 +306,17 @@ class TestErrorScenarioHandling:
             config_manager = ConfigManager(Path(tmp_dir))
             config = config_manager.load_config()
 
-            with patch('nl2cmd.llm_client.OpenAI') as mock_openai_class:
+            with patch("nl2cmd.llm_client.OpenAI") as mock_openai_class:
                 mock_client_instance = MagicMock()
                 mock_openai_class.return_value = mock_client_instance
 
                 # 模拟速率限制错误
-                mock_client_instance.chat.completions.create.side_effect = Exception("429 Client Error: Rate Limited")
+                mock_client_instance.chat.completions.create.side_effect = Exception(
+                    "429 Client Error: Rate Limited"
+                )
 
                 from nl2cmd.llm_client import SimpleLLMClient
+
                 client = SimpleLLMClient(config.llm)
                 result = client.generate_command("测试", {})
 
@@ -300,18 +331,20 @@ class TestErrorScenarioHandling:
             config = config_manager.load_config()
             config.llm.api_key = "invalid_key"
 
-            with patch('nl2cmd.llm_client.OpenAI') as mock_openai_class:
+            with patch("nl2cmd.llm_client.OpenAI") as mock_openai_class:
                 mock_client_instance = MagicMock()
                 mock_openai_class.return_value = mock_client_instance
 
                 # 模拟认证失败
-                mock_client_instance.chat.completions.create.side_effect = Exception("401 Client Error: Unauthorized")
+                mock_client_instance.chat.completions.create.side_effect = Exception(
+                    "401 Client Error: Unauthorized"
+                )
 
                 from nl2cmd.llm_client import SimpleLLMClient
+
                 client = SimpleLLMClient(config.llm)
                 result = client.generate_command("测试", {})
 
                 # 验证认证失败处理
                 assert result["command"] == ""
                 assert "API调用失败" in result["explanation"]
-

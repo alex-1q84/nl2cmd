@@ -77,37 +77,15 @@ graph TD
 - **开发依赖**: `pytest>=8.3.5`, `pytest-cov>=5.0.0`, `pytest-mock>=3.14.1`, `mypy>=1.14.1`
 - **质量工具**: Ruff (代码检查/格式化)
 
-## 运行与开发
+## 项目使用
 
-### 快速启动
+### 基本使用
 ```bash
-# 安装依赖
-uv sync
-
-# 开发安装
-pip install -e .
-
 # 设置API密钥
 export NL2CMD_API_KEY="your-api-key-here"
 
 # 运行示例
 nl2cmd "查找当前目录所有Python文件"
-```
-
-### 开发工作流
-```bash
-# 代码格式化和检查
-uv run ruff check src/
-uv run ruff format src/
-
-# 类型检查
-uv run mypy src/
-
-# 构建包
-uv build
-
-# 本地测试
-python -m nl2cmd "创建名为test的目录" --explain
 ```
 
 ## 测试策略
