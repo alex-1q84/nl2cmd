@@ -87,6 +87,7 @@ def get_current_context() -> Dict[str, Any]:
     """Get current system context using built-in packages."""
     try:
         cwd = os.getcwd()
+        # this git testing can't support sub dir. AI!
         is_git = os.path.exists(os.path.join(cwd, ".git"))
 
         # Get current user
