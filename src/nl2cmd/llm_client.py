@@ -5,6 +5,7 @@ from typing import Any, Dict, Optional
 from openai import OpenAI
 
 from .config import LLMConfig
+from .utils import check_command_safety
 
 
 class SimpleLLMClient:
@@ -112,40 +113,5 @@ class SimpleLLMClient:
         }
 
     def _check_safety(self, command: str) -> str:
-        """Basic safety check for generated command."""
-        if not command:
-            return "safe"
-
-        # List of dangerous command patterns
-        danger_patterns = [
-            "rm -rf /",
-            "sudo rm",
-            "format",
-            "fdisk",
-            "mkfs",
-            ":(){ :|;& };:",
-            "chmod -R 777 /",
-            "dd if=/dev/zero",
-            "> /dev/sda",
-            "mv ~ /dev/null",
-        ]
-
-        for pattern in danger_patterns:
-            if pattern in command:
-                return "danger"
-
-        # Check for potentially risky commands that need confirmation
-        risky_patterns = [
-            "rm -rf",
-            "sudo",
-            "chmod 777",
-            "chown",
-            "dd",
-            "find . -delete",
-        ]
-
-        for pattern in risky_patterns:
-            if pattern in command:
-                return "warning"
-
-        return "safe"
+        """Basic safety check for generated command using utils.check_command_safety."""
+        return check_command_safety(command)
