@@ -109,10 +109,5 @@ class SimpleLLMClient:
         return {
             "command": command,
             "explanation": explanation,
-            "safety_level": self._check_safety(command) if command else "safe",
+            "safety_level": check_command_safety(command) if command else "safe",
         }
-
-    # use .util's check_command_safety directly. AI!
-    def _check_safety(self, command: str) -> str:
-        """Basic safety check for generated command using utils.check_command_safety."""
-        return check_command_safety(command)
