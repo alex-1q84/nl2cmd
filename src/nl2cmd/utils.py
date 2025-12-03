@@ -87,8 +87,20 @@ def get_current_context() -> Dict[str, Any]:
     """Get current system context using built-in packages."""
     try:
         cwd = os.getcwd()
-        # this git testing can't support sub dir. AI!
-        is_git = os.path.exists(os.path.join(cwd, ".git"))
+        
+        # Check if current directory or any parent directory contains .git
+        def find_git_dir(path: str) -> bool:
+            current = path
+            while True:
+                if os.path.exists(os.path.join(current, ".git")):
+                    return True
+                parent = os.path.dirname(current)
+                if parent == current:  # Reached root directory
+                    break
+                current = parent
+            return False
+        
+        is_git = find_git_dir(cwd)
 
         # Get current user
         username = os.getenv("USER", os.getenv("USERNAME", "unknown"))
