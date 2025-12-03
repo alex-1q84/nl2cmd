@@ -17,3 +17,4 @@ history.json
 .env
 .env.local
 .coverage
+.aider*

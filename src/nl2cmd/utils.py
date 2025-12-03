@@ -87,7 +87,7 @@ def get_current_context() -> Dict[str, Any]:
     """Get current system context using built-in packages."""
     try:
         cwd = os.getcwd()
-        
+
         # Check if current directory or any parent directory contains .git
         def find_git_dir(path: str) -> bool:
             current = path
@@ -99,7 +99,7 @@ def get_current_context() -> Dict[str, Any]:
                     break
                 current = parent
             return False
-        
+
         is_git = find_git_dir(cwd)
 
         # Get current user
