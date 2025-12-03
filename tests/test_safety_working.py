@@ -8,7 +8,7 @@ import sys
 # 添加项目路径
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from nl2cmd.core import (
+from nl2cmd.utils import (
     check_command_safety,
     get_safety_suggestions,
     validate_command_syntax,
@@ -20,7 +20,7 @@ class TestWorkingSafetyFunctions:
 
     def test_core_functions_import(self):
         """测试核心安全函数导入"""
-        from nl2cmd.core import (
+        from nl2cmd.utils import (
             check_command_safety,
             get_safety_suggestions,
             validate_command_syntax,
