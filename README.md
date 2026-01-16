@@ -5,10 +5,11 @@
 ## 特性
 
 - 纯命令生成器，专注做好一件事
-- 极简依赖，仅依赖 `openai` 和 `httpx`
+- 极简依赖，仅依赖 `openai`、`httpx` 和 `pyperclip`
 - 多层安全检查，防止危险命令执行
 - 智能上下文检测
 - 支持配置编辑
+- 命令自动复制到剪贴板
 
 ## 快速开始
 
@@ -80,6 +81,11 @@ export NL2CMD_MODEL="gpt-4"
   "safety": {
     "danger_commands": ["rm -rf", "sudo", "format", "fdisk"],
     "require_confirmation": true
+  },
+  "clipboard": {
+    "enabled": true,
+    "show_feedback": true,
+    "silent_on_error": true
   }
 }
 ```
@@ -116,6 +122,26 @@ nl2cmd "删除所有日志文件" --safe
 # 输出: find . -name "*.log" -type f -delete
 # [警告] 危险操作
 ```
+
+## 剪贴板功能
+
+### 自动复制
+生成的命令会自动复制到剪贴板，方便直接粘贴使用。可以通过配置文件控制此功能：
+
+```json
+{
+  "clipboard": {
+    "enabled": true,           // 是否启用剪贴板功能
+    "show_feedback": true,     // 是否显示复制成功提示
+    "silent_on_error": true    // 错误时是否静默处理
+  }
+}
+```
+
+### 使用说明
+- 启用后，命令生成时会自动复制到剪贴板
+- 支持跨平台：macOS、Linux、Windows
+- 如剪贴板不可用，会自动降级为普通输出模式
 
 ## 安全特性
 
@@ -160,8 +186,8 @@ uv build
 
 ### 质量指标
 
-- 112个测试用例全部通过
-- 92%代码覆盖率
+- 127个测试用例全部通过
+- 90%代码覆盖率
 - Ruff零警告，MyPy零错误
 - 完整安全检查测试覆盖
 
