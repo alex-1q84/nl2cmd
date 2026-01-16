@@ -15,5 +15,10 @@
       ":(){ :|:& };:"
     ],
     "require_confirmation": true
+  },
+  "clipboard": {
+    "enabled": false,
+    "show_feedback": true,
+    "silent_on_error": true
   }
 }
