@@ -38,17 +38,29 @@ class SafetyConfig:
 
 
 @dataclass
+class ClipboardConfig:
+    """Clipboard configuration for command copying."""
+
+    enabled: bool = False
+    show_feedback: bool = True
+    silent_on_error: bool = True
+
+
+@dataclass
 class AppConfig:
     """Main application configuration."""
 
     llm: Optional[LLMConfig] = None
     safety: Optional[SafetyConfig] = None
+    clipboard: Optional[ClipboardConfig] = None
 
     def __post_init__(self) -> None:
         if self.llm is None:
             self.llm = LLMConfig()
         if self.safety is None:
             self.safety = SafetyConfig()
+        if self.clipboard is None:
+            self.clipboard = ClipboardConfig()
 
 
 class ConfigManager:
@@ -128,6 +140,11 @@ class ConfigManager:
                 if hasattr(config.safety, key):
                     setattr(config.safety, key, value)
 
+        if "clipboard" in data:
+            for key, value in data["clipboard"].items():
+                if hasattr(config.clipboard, key):
+                    setattr(config.clipboard, key, value)
+
     def save_user_config(self, config: AppConfig) -> None:
         """Save user configuration to file."""
         user_config_path = self.config_dir / "user.json"
@@ -199,6 +216,11 @@ class ConfigManager:
                     ":(){ :|:& };:",
                 ],
                 "require_confirmation": True,
+            },
+            "clipboard": {
+                "enabled": False,
+                "show_feedback": True,
+                "silent_on_error": True,
             },
         }
 

@@ -10,6 +10,7 @@ from .llm_client import SimpleLLMClient
 from .utils import (
     Colors,
     colored_print,
+    copy_to_clipboard,
     format_help_text,
     get_current_context,
     open_editor,
@@ -219,6 +220,27 @@ def main() -> None:
 
         if command_output:
             print(command_output)
+
+            # Clipboard copy logic
+            clipboard_config = config.clipboard
+            if clipboard_config and clipboard_config.enabled:
+                # Extract pure command (remove explanations and warnings)
+                command = command_output.split("\n")[0]
+
+                # Execute copy
+                silent = clipboard_config.silent_on_error
+                success = copy_to_clipboard(command, silent=silent)
+
+                # Show feedback
+                if success and clipboard_config.show_feedback:
+                    if use_color:
+                        colored_print(
+                            "✓ 命令已复制到剪贴板",
+                            Colors.GREEN,
+                            file=sys.stderr,
+                        )
+                    else:
+                        print("命令已复制到剪贴板", file=sys.stderr)
         else:
             sys.exit(1)
 

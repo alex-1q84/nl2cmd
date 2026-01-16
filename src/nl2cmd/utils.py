@@ -338,3 +338,39 @@ def get_safety_suggestions(command: str) -> List[str]:
         suggestions.append("考虑添加 'bs=4M' 提高性能")
 
     return suggestions
+
+
+def copy_to_clipboard(text: str, silent: bool = True) -> bool:
+    """Copy text to clipboard.
+
+    Args:
+        text: Text to copy
+        silent: Whether to handle errors silently
+
+    Returns:
+        bool: True if copy was successful, False otherwise
+    """
+    if not text:
+        return False
+
+    try:
+        import pyperclip  # type: ignore[import-untyped]
+
+        pyperclip.copy(text)
+        return True
+    except ImportError:
+        if not silent:
+            colored_print(
+                "错误: 未安装 pyperclip 库，请运行: pip install pyperclip",
+                Colors.RED,
+                file=sys.stderr,
+            )
+        return False
+    except Exception as e:
+        if not silent:
+            colored_print(
+                f"警告: 无法访问剪贴板: {e}",
+                Colors.YELLOW,
+                file=sys.stderr,
+            )
+        return False
